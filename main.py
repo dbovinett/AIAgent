@@ -5,6 +5,7 @@ import sys
 import argparse
 from google.genai import types
 from config import system_prompt
+from functions.get_files_info import schema_get_files_info
 
 parser = argparse.ArgumentParser()
 parser.add_argument('prompt', help='The prompt to send to the AI model')
@@ -19,6 +20,11 @@ api_key = os.environ.get("GEMINI_API_KEY")
 
 client = genai.Client(api_key=api_key)
 
+available_functions = types.Tool(
+    function_declarations=[
+        schema_get_files_info,
+    ]
+)
 
 def main():
     #print("Hello from aiagent!")
@@ -28,8 +34,14 @@ def main():
     messages = [
     types.Content(role="user", parts=[types.Part(text=args.prompt)]),
     ]
-    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, config=types.GenerateContentConfig(system_instruction=system_prompt) )
+    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, 
+                                                config=types.GenerateContentConfig(
+                                                tools=[available_functions], 
+                                                system_instruction=system_prompt) ) 
     print(response.text)
+    for function in response.function_calls:
+        print(f"Calling function: {function.name}({function.args})")
+
     if(args.verbose):
         print(f"User prompt: {args.prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
