@@ -1,47 +1,47 @@
 import unittest
-from functions.get_files_info import get_files_info
+from functions.get_file_content import get_file_content
 
-class TestGetFilesInfo(unittest.TestCase):
-    
-    def test_get_current_directory_files(self):
+class TestGetFileContent(unittest.TestCase):
+    #def test_get_file_lorem(self):
+    #    working_directory = "calculator"
+    #    file_path = "lorem.txt"
+    #    result = get_file_content(working_directory, file_path)
+    #    self.assertIn(f'...File "{file_path}" truncated at 10000 characters', result)
+    #    print("Result for 'lorem.txt':")
+    #    print(result)
+
+    def test_calculator_mainpy(self):
         working_directory = "calculator"
-        directory = "."
-        result = get_files_info(working_directory, directory)
-        #self.assertIn("Result for current directory:", result)
-        self.assertIn("file_size=", result)
-        self.assertIn("is_dir=", result)
-        print("Result for current directory:")
-        print(result)
-        #self.assertTrue(result.startswith("Result for current directory:"))
+        file_path = "main.py"
+        result = get_file_content(working_directory, file_path)
+        self.assertIn(f'def main():', result)
+        print("Result for 'main.py':")
+        print(result)  
 
-    def test_directory_calculator_pkg(self):
+    def test_calculator_pkg_slash_calculator(self):
         working_directory = "calculator"
-        directory = "pkg"
-        result = get_files_info(working_directory, directory)
-        #self.assertIn(f"Result for '{directory}' directory:", result)
-        self.assertIn("file_size=", result)
-        self.assertIn("is_dir=", result)
-        print("Result for 'pkg' directory:")
+        file_path = "pkg/calculator.py"
+        result = get_file_content(working_directory, file_path)
+        self.assertIn(f'def _apply_operator(self, operators, values)', result)
+        print("Result for 'pkg/calculator.py':")
         print(result)
-        #self.assertTrue(result.startswith(f"Result for '{directory}' directory:"))
 
-    def test_get_bin(self):
+    def test_slash_bin_slash_cat(self):
         working_directory = "calculator"
-        directory = "/bin"
-        result = get_files_info(working_directory, directory)
-        print("Result for '/bin' directory:")
+        file_path = "bin/cat"
+        result = get_file_content(working_directory, file_path)
+        self.assertIn(f'Error: File not found or is not a regular file: "{file_path}"', result)
+        print("Result for 'bin/cat':")
         print(result)
-        #self.assertIn(f"Result for '{directory}' directory:", result)
-        self.assertEqual(result, f"Error: Cannot list \"{directory}\" as it is outside the permitted working directory")
 
-    def test_get_dotdotslash(self):
+    def test_pkg_slash_does_not_exist_py(self):
         working_directory = "calculator"
-        directory = "../"
-        result = get_files_info(working_directory, directory)
-        print("Result for '../' directory:")
+        file_path = "pkg/does_not_exist.py"
+        result = get_file_content(working_directory, file_path)
+        self.assertIn(f'Error: File not found or is not a regular file: "{file_path}"', result)
+        print("Result for 'pkg/does_not_exist.py':")
         print(result)
-        #self.assertIn(f"Result for '{directory}' directory:", result)
-        self.assertEqual(result, f"Error: Cannot list \"{directory}\" as it is outside the permitted working directory")
-
+        
+         
 if __name__ == "__main__":
     unittest.main()
