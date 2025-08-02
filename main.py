@@ -4,6 +4,7 @@ from google import genai
 import sys
 import argparse
 from google.genai import types
+from config import system_prompt
 
 parser = argparse.ArgumentParser()
 parser.add_argument('prompt', help='The prompt to send to the AI model')
@@ -27,7 +28,7 @@ def main():
     messages = [
     types.Content(role="user", parts=[types.Part(text=args.prompt)]),
     ]
-    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages)
+    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, config=types.GenerateContentConfig(system_instruction=system_prompt) )
     print(response.text)
     if(args.verbose):
         print(f"User prompt: {args.prompt}")
