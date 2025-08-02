@@ -1,29 +1,41 @@
 import unittest
-from functions.write_file import write_file
+from functions.run_python import run_python_file
 
-class test_write_file(unittest.TestCase):
-    def test_calculator_lorem_dot_txt(self):
+class TestRunPythonFile(unittest.TestCase):
+    def test_main_py(self):
         working_directory = "calculator"
-        file_path = "lorem.txt"
-        content = "wait, this isn't lorem ipsum"
-        result = write_file(working_directory,file_path,content)
-        self.assertIn(f"{len(content)} characters written",result)
+        file_path = "main.py"
+        result = run_python_file(working_directory, file_path)
+        self.assertIn("STDOUT:", result)
         print(result)
 
-    def test_calculator_pkg_lorem_dot_txt(self):
+    def test_main_py_with_args(self):
         working_directory = "calculator"
-        file_path = "pkg/morelorem.txt"
-        content = "lorem ipsum dolor sit amet"
-        result = write_file(working_directory,file_path,content)
-        self.assertIn(f"{len(content)} characters written",result)
+        file_path = "main.py"
+        args = ["3 + 5"]
+        result = run_python_file(working_directory, file_path, args)
+        self.assertIn("STDOUT:", result)
         print(result)
 
-    def test_calculator_tmp_lorem_dot_txt(self):
+    def test_tests_py(self):
         working_directory = "calculator"
-        file_path = "/tmp/temp.txt"
-        content = "this should not be allowed"
-        result = write_file(working_directory,file_path,content)
-        self.assertIn(f"Error",result)
+        file_path = "tests.py"
+        result = run_python_file(working_directory, file_path)
+        self.assertIn("STDOUT:", result)
+        print(result)
+
+    def test_main_py_outside(self):
+        working_directory = "calculator"
+        file_path = "../main.py"
+        result = run_python_file(working_directory, file_path)
+        self.assertIn('Cannot execute "../main.py" as it is outside', result)
+        print(result)
+
+    def test_nonexistent_py(self):
+        working_directory = "calculator"
+        file_path = "nonexistent.py"
+        result = run_python_file(working_directory, file_path)
+        self.assertIn("Error:", result)
         print(result)
 
 if __name__ == "__main__":
