@@ -6,6 +6,9 @@ import argparse
 from google.genai import types
 from config import system_prompt
 from functions.get_files_info import schema_get_files_info
+from functions.get_file_content import schema_get_file_content
+from functions.run_python import schema_run_python_file
+from functions.write_file import schema_write_file
 
 parser = argparse.ArgumentParser()
 parser.add_argument('prompt', help='The prompt to send to the AI model')
@@ -23,6 +26,9 @@ client = genai.Client(api_key=api_key)
 available_functions = types.Tool(
     function_declarations=[
         schema_get_files_info,
+        schema_get_file_content,
+        schema_run_python_file,
+        schema_write_file,
     ]
 )
 
