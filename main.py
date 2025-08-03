@@ -9,6 +9,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.run_python import schema_run_python_file
 from functions.write_file import schema_write_file
+from functions.call_function import call_function
 
 parser = argparse.ArgumentParser()
 parser.add_argument('prompt', help='The prompt to send to the AI model')
@@ -44,10 +45,21 @@ def main():
                                                 config=types.GenerateContentConfig(
                                                 tools=[available_functions], 
                                                 system_instruction=system_prompt) ) 
-    print(response.text)
-    for function in response.function_calls:
-        print(f"Calling function: {function.name}({function.args})")
+    
+    if response.function_calls:
+        for function in response.function_calls:
+            #print(f"Calling function: {function.name}({function.args})")
+            function_call_part = types.FunctionCall(name=function.name, args=function.args)
+            result = call_function(function_call_part, verbose=args.verbose)
+            response_data = result.parts[0].function_response.response
 
+            if "error" in response_data:
+                raise NameError(f"Function named {function.name} is invalid.")
+            elif args.verbose:
+                print(f"-> {result.parts[0].function_response.response}")
+    else:
+        print(response.text)
+    
     if(args.verbose):
         print(f"User prompt: {args.prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
