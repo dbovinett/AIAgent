@@ -41,24 +41,37 @@ def main():
     messages = [
     types.Content(role="user", parts=[types.Part(text=args.prompt)]),
     ]
-    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, 
-                                                config=types.GenerateContentConfig(
-                                                tools=[available_functions], 
-                                                system_instruction=system_prompt) ) 
-    
-    if response.function_calls:
-        for function in response.function_calls:
-            #print(f"Calling function: {function.name}({function.args})")
-            function_call_part = types.FunctionCall(name=function.name, args=function.args)
-            result = call_function(function_call_part, verbose=args.verbose)
-            response_data = result.parts[0].function_response.response
+    for i in range(20):
+        try:
+            response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, 
+                                                        config=types.GenerateContentConfig(
+                                                        tools=[available_functions], 
+                                                        system_instruction=system_prompt) ) 
+            for candidate in response.candidates:
+                messages.append(candidate.content)
 
-            if "error" in response_data:
-                raise NameError(f"Function named {function.name} is invalid.")
-            elif args.verbose:
-                print(f"-> {result.parts[0].function_response.response}")
-    else:
-        print(response.text)
+            if response.function_calls:
+                for function in response.function_calls:
+                    #print(f"Calling function: {function.name}({function.args})")
+                    function_call_part = types.FunctionCall(name=function.name, args=function.args)
+                    result = call_function(function_call_part, verbose=args.verbose)
+                    response_data = result.parts[0].function_response.response
+                    messages.append(types.Content(
+                        role="tool",
+                        parts=[result.parts[0]]
+                    ))
+                    
+                    if "error" in response_data:
+                        raise NameError(f"Function named {function.name} is invalid.")
+                    elif args.verbose:
+                        print(f"-> {result.parts[0].function_response.response}")
+                        
+            elif response.text:
+                print(response.text)
+                break
+        except Exception as e:
+            print(f"An error occurred: {e}")
+            break
     
     if(args.verbose):
         print(f"User prompt: {args.prompt}")
